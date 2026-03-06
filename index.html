@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Modern Student Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+/* BODY */
+
+body{
+background:linear-gradient(135deg,#667eea,#764ba2);
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+
+/* LOGIN */
+
+.login-box{
+background:rgba(255,255,255,0.2);
+backdrop-filter:blur(15px);
+padding:30px;
+border-radius:15px;
+text-align:center;
+width:100%;
+max-width:350px;
+color:white;
+box-shadow:0 8px 32px rgba(0,0,0,0.2);
+}
+
+.login-box input{
+width:100%;
+padding:12px;
+border-radius:8px;
+border:none;
+margin-top:10px;
+}
+
+/* CONTAINER */
+
+.container{
+display:none;
+background:rgba(255,255,255,0.15);
+backdrop-filter:blur(15px);
+border-radius:15px;
+padding:30px;
+width:100%;
+max-width:1000px;
+box-shadow:0 8px 32px rgba(0,0,0,0.2);
+color:white;
+}
+
+/* HEADER */
+
+h1{
+text-align:center;
+margin-bottom:25px;
+}
+
+/* FORM */
+
+.form{
+display:grid;
+grid-template-columns:1fr 1fr 1fr auto;
+gap:10px;
+margin-bottom:20px;
+}
+
+.form input{
+padding:12px;
+border:none;
+border-radius:8px;
+}
+
+/* BUTTON */
+
+button{
+padding:12px 20px;
+border:none;
+border-radius:8px;
+background:linear-gradient(45deg,#ff7eb3,#ff758c);
+color:white;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+transform:translateY(-2px);
+box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+.delete-btn{
+background:#e53e3e;
+}
+
+.edit-btn{
+background:#38a169;
+}
+
+/* SEARCH */
+
+.search input{
+width:100%;
+padding:12px;
+border-radius:8px;
+border:none;
+margin-bottom:15px;
+}
+
+/* TABLE */
+
+table{
+width:100%;
+border-collapse:collapse;
+background:rgba(255,255,255,0.1);
+border-radius:10px;
+overflow:hidden;
+}
+
+th{
+background:rgba(255,255,255,0.2);
+padding:12px;
+}
+
+td{
+padding:10px;
+text-align:center;
+border-bottom:1px solid rgba(255,255,255,0.1);
+}
+
+tr:hover{
+background:rgba(255,255,255,0.1);
+}
+
+/* CONTACT */
+
+.contact{
+margin-top:30px;
+background:rgba(255,255,255,0.1);
+padding:20px;
+border-radius:10px;
+}
+
+.contact input,
+.contact textarea{
+width:100%;
+padding:10px;
+margin-top:10px;
+border-radius:8px;
+border:none;
+}
+
+/* DARK MODE */
+
+.dark{
+background:#121212;
+}
+
+/* MOBILE */
+
+@media(max-width:700px){
+
+.form{
+grid-template-columns:1fr;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- LOGIN -->
+
+<div class="login-box" id="loginBox">
+
+<h2>Enter Password</h2>
+
+<input type="password" id="password" placeholder="Password">
+
+<br><br>
+
+<button onclick="login()">Login</button>
+
+<p id="error"></p>
+
+</div>
+
+<!-- DASHBOARD -->
+
+<div class="container" id="app">
+
+<h1>Student Management Dashboard</h1>
+
+<button onclick="toggleDark()">Toggle Dark Mode</button>
+
+<br><br>
+
+<div class="form">
+
+<input type="text" id="name" placeholder="Student Name">
+<input type="text" id="course" placeholder="Course">
+<input type="number" id="age" placeholder="Age">
+
+<button onclick="addStudent()">Add</button>
+
+</div>
+
+<div class="search">
+
+<input type="text" id="search" placeholder="Search Student" onkeyup="searchStudent()">
+
+</div>
+
+<table id="table">
+
+<tr>
+<th>Name</th>
+<th>Course</th>
+<th>Age</th>
+<th>Actions</th>
+</tr>
+
+</table>
+
+<!-- CONTACT -->
+
+<div class="contact">
+
+<h2>Contact</h2>
+
+<input type="text" placeholder="Your Name">
+<input type="email" placeholder="Email">
+
+<textarea rows="4" placeholder="Message"></textarea>
+
+<button onclick="send()">Send Message</button>
+
+<p id="sent"></p>
+
+</div>
+
+</div>
+
+<script>
+
+let students = JSON.parse(localStorage.getItem("students")) || [];
+let editIndex = -1;
+
+/* LOGIN */
+
+function login(){
+
+let pass=document.getElementById("password").value;
+
+if(pass==="12345"){
+
+document.getElementById("loginBox").style.display="none";
+document.getElementById("app").style.display="block";
+
+displayStudents();
+
+}else{
+
+document.getElementById("error").innerText="Wrong password";
+
+}
+
+}
+
+/* ADD STUDENT */
+
+function addStudent(){
+
+let name=document.getElementById("name").value;
+let course=document.getElementById("course").value;
+let age=document.getElementById("age").value;
+
+if(name==""||course==""||age==""){
+alert("Fill all fields");
+return;
+}
+
+let student={name,course,age};
+
+if(editIndex==-1){
+students.push(student);
+}else{
+students[editIndex]=student;
+editIndex=-1;
+}
+
+localStorage.setItem("students",JSON.stringify(students));
+
+displayStudents();
+
+document.getElementById("name").value="";
+document.getElementById("course").value="";
+document.getElementById("age").value="";
+
+}
+
+/* DISPLAY */
+
+function displayStudents(){
+
+let table=document.getElementById("table");
+
+table.innerHTML=`
+<tr>
+<th>Name</th>
+<th>Course</th>
+<th>Age</th>
+<th>Actions</th>
+</tr>
+`;
+
+students.forEach((s,index)=>{
+
+table.innerHTML+=`
+<tr>
+<td>${s.name}</td>
+<td>${s.course}</td>
+<td>${s.age}</td>
+<td>
+<button class="edit-btn" onclick="editStudent(${index})">Edit</button>
+<button class="delete-btn" onclick="deleteStudent(${index})">Delete</button>
+</td>
+</tr>
+`;
+
+});
+
+}
+
+/* DELETE */
+
+function deleteStudent(index){
+
+students.splice(index,1);
+
+localStorage.setItem("students",JSON.stringify(students));
+
+displayStudents();
+
+}
+
+/* EDIT */
+
+function editStudent(index){
+
+let s=students[index];
+
+document.getElementById("name").value=s.name;
+document.getElementById("course").value=s.course;
+document.getElementById("age").value=s.age;
+
+editIndex=index;
+
+}
+
+/* SEARCH */
+
+function searchStudent(){
+
+let filter=document.getElementById("search").value.toLowerCase();
+
+let rows=document.querySelectorAll("#table tr");
+
+rows.forEach((row,i)=>{
+
+if(i===0) return;
+
+let name=row.cells[0].innerText.toLowerCase();
+
+row.style.display=name.includes(filter)?"":"none";
+
+});
+
+}
+
+/* DARK MODE */
+
+function toggleDark(){
+
+document.body.classList.toggle("dark");
+
+}
+
+/* CONTACT */
+
+function send(){
+
+document.getElementById("sent").innerText="Message sent successfully!";
+
+}
+
+</script>
+
+</body>
+</html>
